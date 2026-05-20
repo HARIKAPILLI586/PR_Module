@@ -1,0 +1,51 @@
+{
+  "name": "tracknow-backend",
+  "version": "1.0.0",
+  "description": "TrackNow PR System - Smart Hub Backend",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "nodemon --exec tsx server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "keywords": [
+    "purchase-requisition",
+    "netsuite",
+    "api"
+  ],
+  "author": "Satwik Upadhyayula",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-lambda": "^3.382.0",
+    "@aws-sdk/client-sqs": "^3.382.0",
+    "aws-sdk": "^2.1421.0",
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^6.10.0",
+    "helmet": "^7.0.0",
+    "joi": "^17.9.2",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "pg": "^8.11.3",
+    "sequelize": "^6.32.1",
+    "sequelize-cli": "^6.6.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.2",
+    "@types/cors": "^2.8.13",
+    "@types/express": "^4.17.17",
+    "@types/jest": "^29.5.3",
+    "@types/jsonwebtoken": "^9.0.2",
+    "@types/node": "^20.19.9",
+    "@types/supertest": "^2.0.12",
+    "jest": "^29.6.2",
+    "nodemon": "^3.1.10",
+    "supertest": "^6.3.3",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.22.3",
+    "typescript": "^5.8.3"
+  }
+}
