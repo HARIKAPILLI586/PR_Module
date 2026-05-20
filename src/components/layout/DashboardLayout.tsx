@@ -8,6 +8,7 @@ import {
   ListItemText,
   Divider,
   Box,
+  Tooltip,
 } from "@mui/material";
 import {
   Dashboard as DashboardIcon,
@@ -26,6 +27,33 @@ interface DashboardLayoutProps {
   children: ReactNode;
   showSearch?: boolean;
 }
+
+const navItemSx = (active: boolean) => ({
+  bgcolor: active ? '#f44336' : 'transparent',
+  borderRadius: '10px',
+  mx: 1,
+  mb: 0.5,
+  transition: 'all 0.15s ease',
+  '&:hover': {
+    backgroundColor: active ? '#f44336' : 'rgba(244,67,54,0.1)',
+    borderRadius: '10px',
+  },
+});
+
+const navIconSx = (active: boolean) => ({
+  color: active ? '#fff' : '#888',
+  minWidth: 'auto',
+  mr: 1.5,
+  transition: 'color 0.15s',
+});
+
+const navTextSx = (active: boolean) => ({
+  color: active ? '#fff' : '#999',
+  '& .MuiListItemText-primary': {
+    fontSize: '14px',
+    fontWeight: active ? 600 : 400,
+  },
+});
 
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, showSearch }) => {
   const { logout, user } = useAuth();
@@ -53,13 +81,12 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, showSearch 
     return "";
   };
 
-  const isEmployee = user?.role === "EMPLOYEE" ;
-  const isBuyer =  user?.role === "BUYER";
+  const isEmployee = user?.role === "EMPLOYEE";
+  const isBuyer = user?.role === "BUYER";
   const isOtherRole = !isEmployee && !isBuyer;
-  
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh" }}>
+    <Box sx={{ display: "flex", minHeight: "100vh", background: "#000" }}>
       {/* Sidebar */}
       <Drawer
         variant={sidebarOpen ? "persistent" : "temporary"}
@@ -70,109 +97,55 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, showSearch 
           [`& .MuiDrawer-paper`]: {
             width: drawerWidth,
             boxSizing: "border-box",
-            background: "#181818",
-            color: "#fff",
+            background: "#0d0d0d",
+            borderRight: "1px solid #1a1a1a",
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            borderRight: "none",
           },
         }}
       >
         {/* Top Section */}
         <Box>
-          <Box sx={{ width: "100%", textAlign: "center", mt: 2, mb: 1 }}>
+          {/* Logo */}
+          <Box sx={{
+            px: 2, py: 2.5,
+            borderBottom: '1px solid #1a1a1a',
+            mb: 1,
+          }}>
             <img
               src={TracknowLogo}
               alt="TrackNow Logo"
-              style={{
-                width: "210px",
-                height: "auto",
-                margin: "0 auto",
-                display: "block",
-              }}
+              style={{ width: "180px", height: "auto", display: "block", margin: "0 auto" }}
             />
           </Box>
 
-          {/* Navigation */}
-          <List>
+          {/* Nav */}
+          <List sx={{ px: 0.5, pt: 1 }}>
             {isEmployee && (
               <>
                 <ListItem disablePadding>
                   <ListItemButton
                     onClick={() => navigate("/employee/dashboard")}
-                    sx={{
-                      bgcolor:
-                        activeTab() === "dashboard"
-                          ? "#f44336"
-                          : "transparent",
-                      borderRadius: "10px",
-                      "&:hover": {
-                        backgroundColor:
-                          activeTab() === "dashboard"
-                            ? "#f44336"
-                            : "transparent",
-                        borderRadius: "10px",
-                      },
-                    }}
+                    sx={navItemSx(activeTab() === "dashboard")}
                   >
-                    <ListItemIcon
-                      sx={{
-                        color:
-                          activeTab() === "dashboard" ? "#fff" : "#ccc",
-                          minWidth: 'auto',   
-                          mr: 1,   
-                      }}
-                    >
-                      <DashboardIcon />
+                    <ListItemIcon sx={navIconSx(activeTab() === "dashboard")}>
+                      <DashboardIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText
-                      primary="Dashboard"
-                      sx={{
-                        color:
-                          activeTab() === "dashboard" ? "#fff" : "#ccc",
-                      }}
-                    />
+                    <ListItemText primary="Dashboard" sx={navTextSx(activeTab() === "dashboard")} />
                   </ListItemButton>
                 </ListItem>
 
-                {/* Render Create PR only if NOT in PR Details */}
                 {!location.pathname.includes("pr-details") && (
                   <ListItem disablePadding>
                     <ListItemButton
                       onClick={() => navigate("/employee/create-pr", { state: { isEditMode: false, id: null } })}
-                      sx={{
-                        bgcolor:
-                          activeTab() === "create-pr"
-                            ? "#f44336"
-                            : "transparent",
-                        borderRadius: "10px",
-                        "&:hover": {
-                          backgroundColor:
-                            activeTab() === "create-pr"
-                              ? "#f44336"
-                              : "transparent",
-                          borderRadius: "10px",
-                        },
-                      }}
+                      sx={navItemSx(activeTab() === "create-pr")}
                     >
-                      <ListItemIcon
-                        sx={{
-                          color:
-                            activeTab() === "create-pr" ? "#fff" : "#ccc",
-                            minWidth: 'auto',   
-                            mr: 1,
-                        }}
-                      >
-                        <AddIcon />
+                      <ListItemIcon sx={navIconSx(activeTab() === "create-pr")}>
+                        <AddIcon fontSize="small" />
                       </ListItemIcon>
-                      <ListItemText
-                        primary="Create PR"
-                        sx={{
-                          color:
-                            activeTab() === "create-pr" ? "#fff" : "#ccc",
-                        }}
-                      />
+                      <ListItemText primary="Create PR" sx={navTextSx(activeTab() === "create-pr")} />
                     </ListItemButton>
                   </ListItem>
                 )}
@@ -181,144 +154,119 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, showSearch 
 
             {isBuyer && (
               <>
-              <ListItem disablePadding>
+                <ListItem disablePadding>
                   <ListItemButton
                     onClick={() => navigate("/employee/dashboard")}
-                    sx={{
-                      bgcolor:
-                        activeTab() === "dashboard" ? "#f44336" : "transparent",borderRadius: "10px",
-                        '&:hover': {
-                      backgroundColor: activeTab() === 'dashboard' ? '#f44336' : 'transparent', borderRadius: '10px',
-                    },
-                    }} >
-                    <ListItemIcon sx={{ color: activeTab() === "dashboard" ? "#fff" : "#ccc",minWidth: 'auto', mr: 1, }} >
-                      <DashboardIcon />
+                    sx={navItemSx(activeTab() === "dashboard")}
+                  >
+                    <ListItemIcon sx={navIconSx(activeTab() === "dashboard")}>
+                      <DashboardIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText
-                      primary="Dashboard"
-                      sx={{ color: activeTab() === "dashboard" ? "#fff" : "#ccc" }}
-                    />
+                    <ListItemText primary="Dashboard" sx={navTextSx(activeTab() === "dashboard")} />
                   </ListItemButton>
                 </ListItem>
 
-                  <ListItem disablePadding>
-                    <ListItemButton
-                      onClick={() => navigate("/employee/create-pr", { state: { isEditMode: false, id: null } })}
-                      sx={{
-                        bgcolor: activeTab() === "create-pr" ? "#f44336" : "transparent",
-                        borderRadius: "10px",
-                        "&:hover": {
-                          backgroundColor:
-                            activeTab() === "create-pr" ? "#f44336" : "transparent",
-                          borderRadius: "10px",
-                        },
-                      }}
-                    >
-                      <ListItemIcon
-                        sx={{ color: activeTab() === "create-pr" ? "#fff" : "#ccc",minWidth: 'auto', mr: 1, }}
-                      >
-                        <AddIcon />
-                      </ListItemIcon>
-                      <ListItemText
-                        primary="Create PR"
-                        sx={{ color: activeTab() === "create-pr" ? "#fff" : "#ccc" }}
-                      />
-                    </ListItemButton>
-                  </ListItem>
+                <ListItem disablePadding>
+                  <ListItemButton
+                    onClick={() => navigate("/employee/create-pr", { state: { isEditMode: false, id: null } })}
+                    sx={navItemSx(activeTab() === "create-pr")}
+                  >
+                    <ListItemIcon sx={navIconSx(activeTab() === "create-pr")}>
+                      <AddIcon fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText primary="Create PR" sx={navTextSx(activeTab() === "create-pr")} />
+                  </ListItemButton>
+                </ListItem>
 
-                  <ListItem disablePadding>
-                    <ListItemButton
-                      onClick={() => navigate("/approver/dashboard")}
-                      sx={{
-                        bgcolor: activeTab() === "approver-dashboard" ? "#f44336" : "transparent",
-                        borderRadius: "10px",
-                        "&:hover": {
-                          backgroundColor:
-                            activeTab() === "approver-dashboard" ? "#f44336" : "transparent",
-                          borderRadius: "10px",
-                        },
-                      }}
-                    >
-                      <ListItemIcon sx={{ color: activeTab() === "approver-dashboard" ? "#fff" : "#ccc",minWidth: 'auto', mr: 1, }} >
-                      <DashboardIcon />
-                      </ListItemIcon>
-                      <ListItemText
-                        primary="Approver Dashboard"
-                        sx={{ color: activeTab() === "approver-dashboard" ? "#fff" : "#ccc" }}
-                      />
-                    </ListItemButton>
-                  </ListItem>
-              </>
-            )}
-              {isOtherRole && (
-              <>
-                {/* Dashboard Tab for other roles */}
                 <ListItem disablePadding>
                   <ListItemButton
                     onClick={() => navigate("/approver/dashboard")}
-                    sx={{
-                      bgcolor:
-                        activeTab() === "approver-dashboard"
-                          ? "#f44336"
-                          : "transparent",
-                      borderRadius: "10px",
-                      "&:hover": {
-                        backgroundColor:
-                          activeTab() === "approver-dashboard"
-                            ? "#f44336"
-                            : "transparent",
-                        borderRadius: "10px",
-                      },
-                    }}
+                    sx={navItemSx(activeTab() === "approver-dashboard")}
                   >
-                    <ListItemIcon
-                      sx={{
-                        color:
-                          activeTab() === "approver-dashboard" ? "#fff" : "#ccc",
-                          minWidth: 'auto',   
-                          mr: 1,
-                      }}
-                    >
-                      <DashboardIcon />
+                    <ListItemIcon sx={navIconSx(activeTab() === "approver-dashboard")}>
+                      <DashboardIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText
-                      primary="Dashboard"
-                      sx={{
-                        color:
-                          activeTab() === "approver-dashboard" ? "#fff" : "#ccc",
-                      }}
-                    />
+                    <ListItemText primary="Approver Dashboard" sx={navTextSx(activeTab() === "approver-dashboard")} />
                   </ListItemButton>
                 </ListItem>
               </>
+            )}
+
+            {isOtherRole && (
+              <ListItem disablePadding>
+                <ListItemButton
+                  onClick={() => navigate("/approver/dashboard")}
+                  sx={navItemSx(activeTab() === "approver-dashboard")}
+                >
+                  <ListItemIcon sx={navIconSx(activeTab() === "approver-dashboard")}>
+                    <DashboardIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText primary="Dashboard" sx={navTextSx(activeTab() === "approver-dashboard")} />
+                </ListItemButton>
+              </ListItem>
             )}
           </List>
         </Box>
 
-        {/* Bottom Section - Logout */}
-        <Box sx={{ mb: 2 }}>
-          <Divider sx={{ bgcolor: "rgba(255,255,255,0.1)" }} />
-          <List>
+        {/* Bottom — User Strip + Logout */}
+        <Box>
+          {/* User info strip */}
+          <Box sx={{
+            mx: 1.5, mb: 1,
+            p: 1.5,
+            background: 'rgba(244,67,54,0.06)',
+            border: '1px solid rgba(244,67,54,0.1)',
+            borderRadius: '10px',
+          }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+              <PersonIcon sx={{ fontSize: 16, color: '#f44336' }} />
+              <Box sx={{ color: '#ddd', fontSize: '13px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {user?.name || user?.username || '—'}
+              </Box>
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <BadgeIcon sx={{ fontSize: 14, color: '#ff9800' }} />
+              <Box sx={{ color: '#666', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                {user?.role || '—'}
+              </Box>
+            </Box>
+          </Box>
+
+          <Divider sx={{ bgcolor: "#1a1a1a", mx: 1.5 }} />
+
+          <List sx={{ px: 0.5, pb: 1 }}>
             <ListItem disablePadding>
-              <ListItemButton onClick={handleLogout} sx={{ color: "#f44336" }}>
-                <ListItemIcon sx={{ color: "#f44336", minWidth: 'auto', mr: 1 }}>
-                  <LogoutIcon />
+              <ListItemButton
+                onClick={handleLogout}
+                sx={{
+                  borderRadius: '10px',
+                  mx: 1,
+                  mt: 0.5,
+                  '&:hover': { backgroundColor: 'rgba(244,67,54,0.1)', borderRadius: '10px' },
+                }}
+              >
+                <ListItemIcon sx={{ color: "#f44336", minWidth: 'auto', mr: 1.5 }}>
+                  <LogoutIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText primary="Logout" sx={{ color: "#f44336" }} />
+                <ListItemText
+                  primary="Logout"
+                  sx={{ color: "#f44336", '& .MuiListItemText-primary': { fontSize: '14px', fontWeight: 500 } }}
+                />
               </ListItemButton>
             </ListItem>
           </List>
         </Box>
       </Drawer>
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       <Box
         component="main"
         sx={{
           flex: 1,
-          transition: "margin-left 0.3s",
-          p: "20px 40px",
+          display: 'flex',
+          flexDirection: 'column',
           backgroundColor: "#000",
+          minHeight: '100vh',
         }}
       >
         {/* Top Bar */}
@@ -326,90 +274,98 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, showSearch 
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 2,
-            mb: 5,
             justifyContent: "space-between",
+            px: 4,
+            py: 2,
+            background: '#080808',
+            borderBottom: '1px solid #1a1a1a',
+            position: 'sticky',
+            top: 0,
+            zIndex: 100,
+            gap: 2,
           }}
         >
-          {/* Sidebar toggle + search */}
+          {/* Left: hamburger + search */}
           <Box sx={{ display: "flex", alignItems: "center", gap: 2, flex: 1 }}>
-            {/* Toggle */}
-            <Box
-              sx={{
-                width: 36,
-                height: 36,
-                backgroundColor: "#111",
-                borderRadius: "6px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-              }}
-              onClick={() => setSidebarOpen((prev) => !prev)}
-            >
-              <span style={{ color: "#fff", fontSize: "20px" }}>☰</span>
-            </Box>
-
-            {/* ✅ Search only on Dashboard */}
-            {showSearch && (
-              <input
-                type="text"
-                placeholder="Search"
-                style={{
-                  flex: 1,
-                  maxWidth: "320px",
-                  padding: "10px 14px",
-                  borderRadius: "20px",
-                  border: "1px solid #333",
-                  backgroundColor: "#111",
-                  color: "#fff",
-                  fontSize: "15px",
+            <Tooltip title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} placement="right">
+              <Box
+                onClick={() => setSidebarOpen((prev) => !prev)}
+                sx={{
+                  width: 36, height: 36,
+                  background: '#141414',
+                  border: '1px solid #222',
+                  borderRadius: '8px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer',
+                  transition: 'all 0.15s',
+                  '&:hover': { borderColor: '#f44336', background: 'rgba(244,67,54,0.08)' },
                 }}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+              >
+                <span style={{ color: '#888', fontSize: '16px', lineHeight: 1 }}>☰</span>
+              </Box>
+            </Tooltip>
+
+            {showSearch && (
+              <Box sx={{ position: 'relative', flex: 1, maxWidth: 340 }}>
+                <input
+                  type="text"
+                  placeholder="Search requisitions..."
+                  style={{
+                    width: '100%',
+                    padding: '9px 14px 9px 36px',
+                    borderRadius: '10px',
+                    border: '1px solid #222',
+                    background: '#111',
+                    color: '#ccc',
+                    fontSize: '14px',
+                    outline: 'none',
+                    transition: 'border-color 0.15s',
+                  }}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onFocus={(e) => { e.target.style.borderColor = '#f44336'; }}
+                  onBlur={(e) => { e.target.style.borderColor = '#222'; }}
+                />
+                <span style={{
+                  position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)',
+                  color: '#555', fontSize: '14px', pointerEvents: 'none',
+                }}>⌕</span>
+              </Box>
             )}
           </Box>
 
-          {/* User info */}
-          <Box
-            sx={{
-              color: "#f5efefff",
-              background: "#222",
-              borderRadius: "20px",
-              p: "8px 18px",
-              fontSize: "16px",
-              fontWeight: 500,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-end",
-              minWidth: "120px",
-              gap: 1,
-            }}
-          >
-            <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <PersonIcon sx={{ fontSize: 20, marginRight: "6px", color: "#2196f3" }} />
-              {user?.name || user?.username || "-"}
-            </span>
-            <span
-              style={{
-                color: "#f5efefff",
-                fontSize: "13px",
-                fontWeight: 400,
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                marginTop: "4px",
-              }}
-            >
-              <BadgeIcon sx={{ fontSize: 18, marginRight: "6px", color: "#ff9800" }} />
-              {user?.role || "-"}
-            </span>
+          {/* Right: user chip */}
+          <Box sx={{
+            display: 'flex', alignItems: 'center', gap: 1.5,
+            background: '#111',
+            border: '1px solid #1e1e1e',
+            borderRadius: '10px',
+            px: 2, py: 1,
+          }}>
+            <Box sx={{
+              width: 32, height: 32, borderRadius: '50%',
+              background: 'linear-gradient(135deg, #f44336, #b71c1c)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: '13px', fontWeight: 700, color: '#fff',
+              flexShrink: 0,
+            }}>
+              {(user?.name || user?.username || '?')[0].toUpperCase()}
+            </Box>
+            <Box>
+              <Box sx={{ color: '#ddd', fontSize: '13px', fontWeight: 600, lineHeight: 1.2 }}>
+                {user?.name || user?.username || '—'}
+              </Box>
+              <Box sx={{ color: '#555', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                {user?.role || '—'}
+              </Box>
+            </Box>
           </Box>
         </Box>
 
         {/* Page Content */}
-        {children}
+        <Box sx={{ flex: 1, p: '28px 36px' }}>
+          {children}
+        </Box>
       </Box>
     </Box>
   );
